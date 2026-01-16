@@ -1,0 +1,13 @@
+# Data and Result Folders
+data/
+data_multi/
+result/
+result_multi/
+
+# Checkpoints
+*.ckpt
+
+# PyCache and Data Files
+__pycache__/
+*.npy
+*.csv
