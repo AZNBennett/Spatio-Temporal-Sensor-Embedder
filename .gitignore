@@ -3,6 +3,7 @@ data/
 data_multi/
 result/
 result_multi/
+anomaly_result/
 
 # Checkpoints
 *.ckpt

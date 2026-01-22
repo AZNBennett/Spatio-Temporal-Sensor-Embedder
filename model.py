@@ -74,6 +74,19 @@ class Generator(nn.Module):
         x = self.mlp(x)                               # (B , T * H * W)
         return x.reshape(B, self.T, self.C, self.H, self.W)    # (B, T, 3, H, W) Multimodal Change
     
+class AnomalyGenerator(nn.Module):
+    def __init__(self, hidden_dim):
+        super().__init__()
+        self.classifier = nn.Sequential(nn.Linear(hidden_dim, hidden_dim // 2), nn.ReLU(), nn.Linear(hidden_dim // 2, 1))
+
+    def forward(self, x):
+        if x.dim == 3:
+            x = x.mean(dim=1)
+
+        logits = self.classifier(x)
+        return logits
+
+    
 class Model(nn.Module):
     def __init__(self, H, W, C, T, device='cuda'):
         super().__init__()
@@ -87,9 +100,16 @@ class Model(nn.Module):
 
         self.llm = FoundationModel(input_dim=self.T*self.D, T=self.T)
         self.generator = Generator(input_dim=768, T=self.T, H=self.H, W=self.W, C=self.C)
+        self.anomaly_generator = AnomalyGenerator(hidden_dim=768)
 
     def forward(self, x):  # x: (B, T, C, H, W)
         x = self.embed(x)       # (B, T * D)
         x = self.llm(x)               # (B, F)
         output = self.generator(x)    # (B, T, 1, H, W)
         return output
+    
+    def forward_anomaly(self, x):
+        x = self.embed(x)
+        x = self.llm(x)
+        logits = self.anomaly_generator(x)
+        return logits
