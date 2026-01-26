@@ -59,23 +59,23 @@ if __name__ == "__main__":
         start_epoch = 0
 
     # setup
-    temp_data = np.load("data_multi/germany_Temp_24.npy")
+    temp_data = np.load("Weatherdataset/temperatureNormalized.npy")
     T_Total = temp_data.shape[0]
-    assert T_Total == 169, f"Expected 169 Timesteps, got {T_Total}" # We expect 169 timesteps
+    assert T_Total == 1005, f"Expected 1005 Timesteps, got {T_Total}" # We expect 1005 timesteps
 
     TRAIN_START = 0
-    TRAIN_END = 120     # Days 1-5
+    TRAIN_END = 720     # Days 1-5
 
-    VAL_START = 120
-    VAL_END = 144       # Day 6
+    VAL_START = 720
+    VAL_END = 864       # Day 6
 
-    TEST_START = 144
-    TEST_END = 168      # Day 7
+    TEST_START = 864
+    TEST_END = 1005      # Day 7
 
     # dataset
-    train_dataset = MultimodalDataset(t_path="data_multi/germany_Temp_24.npy", h_path="data_multi/germany_Humidity_24.npy", p_path="data_multi/germany_Pressure_24.npy", input_len=4, pred_len=4, start_idx=TRAIN_START, end_idx=TRAIN_END)
-    val_dataset = MultimodalDataset(t_path="data_multi/germany_Temp_24.npy", h_path="data_multi/germany_Humidity_24.npy", p_path="data_multi/germany_Pressure_24.npy", input_len=4, pred_len=4, start_idx=VAL_START, end_idx=VAL_END)
-    test_dataset = MultimodalDataset(t_path="data_multi/germany_Temp_24.npy", h_path="data_multi/germany_Humidity_24.npy", p_path="data_multi/germany_Pressure_24.npy", input_len=4, pred_len=4, start_idx=TEST_START, end_idx=TEST_END)
+    train_dataset = MultimodalDataset(t_path="Weatherdataset/temperatureNormalized.npy", h_path="Weatherdataset/humidityNormalized.npy", p_path="Weatherdataset/pressureNormalized.npy", input_len=4, pred_len=4, start_idx=TRAIN_START, end_idx=TRAIN_END)
+    val_dataset = MultimodalDataset(t_path="Weatherdataset/temperatureNormalized.npy", h_path="Weatherdataset/humidityNormalized.npy", p_path="Weatherdataset/pressureNormalized.npy", input_len=4, pred_len=4, start_idx=VAL_START, end_idx=VAL_END)
+    test_dataset = MultimodalDataset(t_path="Weatherdataset/temperatureNormalized.npy", h_path="Weatherdataset/humidityNormalized.npy", p_path="Weatherdataset/pressureNormalized.npy", input_len=4, pred_len=4, start_idx=TEST_START, end_idx=TEST_END)
 
 
     # dataloader
