@@ -17,7 +17,7 @@ if __name__ == "__main__":
     parser.add_argument("--gpu_index", "--g", type=int, default=0, help="GPU index")
     parser.add_argument("--model", "--m", type=str, default="tcn", help="Model setting")
     parser.add_argument("--window_size", "--w", type=int, default=4, help="Window size of sliding window")
-    parser.add_argument("--epoch", "--e", type=int, default=10, help="Number of epoch")
+    parser.add_argument("--epoch", "--e", type=int, default=100, help="Number of epoch")
 
     parser.add_argument("--learning_rate", "--lr", type=float, default=1e-3, help="Learning rate")
     parser.add_argument("--batch_size", "--b", type=int, default=16, help="Batch size")
@@ -50,13 +50,7 @@ if __name__ == "__main__":
 
     optimizer = torch.optim.AdamW(model.parameters(), lr=LR)
 
-    if CHECKPOINT != None and CHECKPOINT.endswith(".ckpt"):
-        checkpoint = torch.load(f"{RESULT_DIR}{CHECKPOINT}", map_location=device)
-        model.load_state_dict(checkpoint['model_state_dict'])
-        optimizer.load_state_dict(checkpoint['optimizer_state_dict'])
-        start_epoch = checkpoint['epoch']
-    else:
-        start_epoch = 0
+    start_epoch = 0
 
     # setup
     temp_data = np.load("Weatherdataset/temperatureNormalized.npy")
@@ -73,9 +67,9 @@ if __name__ == "__main__":
     TEST_END = 1005      # Day 7
 
     # dataset
-    train_dataset = MultimodalDataset(t_path="Weatherdataset/temperatureNormalized.npy", h_path="Weatherdataset/humidityNormalized.npy", p_path="Weatherdataset/pressureNormalized.npy", input_len=4, pred_len=4, start_idx=TRAIN_START, end_idx=TRAIN_END)
-    val_dataset = MultimodalDataset(t_path="Weatherdataset/temperatureNormalized.npy", h_path="Weatherdataset/humidityNormalized.npy", p_path="Weatherdataset/pressureNormalized.npy", input_len=4, pred_len=4, start_idx=VAL_START, end_idx=VAL_END)
-    test_dataset = MultimodalDataset(t_path="Weatherdataset/temperatureNormalized.npy", h_path="Weatherdataset/humidityNormalized.npy", p_path="Weatherdataset/pressureNormalized.npy", input_len=4, pred_len=4, start_idx=TEST_START, end_idx=TEST_END)
+    train_dataset = MultimodalDataset(t_path="Weatherdataset/temperatureNormalized.npy", h_path="Weatherdataset/humidityNormalized.npy", p_path="Weatherdataset/pressureNormalized.npy", input_len=WINDOW_SIZE, pred_len=WINDOW_SIZE, start_idx=TRAIN_START, end_idx=TRAIN_END)
+    val_dataset = MultimodalDataset(t_path="Weatherdataset/temperatureNormalized.npy", h_path="Weatherdataset/humidityNormalized.npy", p_path="Weatherdataset/pressureNormalized.npy", input_len=WINDOW_SIZE, pred_len=WINDOW_SIZE, start_idx=VAL_START, end_idx=VAL_END)
+    test_dataset = MultimodalDataset(t_path="Weatherdataset/temperatureNormalized.npy", h_path="Weatherdataset/humidityNormalized.npy", p_path="Weatherdataset/pressureNormalized.npy", input_len=WINDOW_SIZE, pred_len=WINDOW_SIZE, start_idx=TEST_START, end_idx=TEST_END)
 
 
     # dataloader
