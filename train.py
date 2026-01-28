@@ -73,9 +73,9 @@ if __name__ == "__main__":
     TEST_END = 1005      # Day 7
 
     # dataset
-    train_dataset = MultimodalDataset(t_path="Weatherdataset/temperatureNormalized.npy", h_path="Weatherdataset/humidityNormalized.npy", p_path="Weatherdataset/pressureNormalized.npy", input_len=4, pred_len=4, start_idx=TRAIN_START, end_idx=TRAIN_END)
-    val_dataset = MultimodalDataset(t_path="Weatherdataset/temperatureNormalized.npy", h_path="Weatherdataset/humidityNormalized.npy", p_path="Weatherdataset/pressureNormalized.npy", input_len=4, pred_len=4, start_idx=VAL_START, end_idx=VAL_END)
-    test_dataset = MultimodalDataset(t_path="Weatherdataset/temperatureNormalized.npy", h_path="Weatherdataset/humidityNormalized.npy", p_path="Weatherdataset/pressureNormalized.npy", input_len=4, pred_len=4, start_idx=TEST_START, end_idx=TEST_END)
+    train_dataset = MultimodalDataset(t_path="Weatherdataset/temperatureNormalized.npy", h_path=None, p_path=None, input_len=4, pred_len=4, start_idx=TRAIN_START, end_idx=TRAIN_END)
+    val_dataset = MultimodalDataset(t_path="Weatherdataset/temperatureNormalized.npy", h_path=None, p_path=None, input_len=4, pred_len=4, start_idx=VAL_START, end_idx=VAL_END)
+    test_dataset = MultimodalDataset(t_path="Weatherdataset/temperatureNormalized.npy", h_path=None, p_path=None, input_len=4, pred_len=4, start_idx=TEST_START, end_idx=TEST_END)
 
 
     # dataloader
@@ -132,8 +132,9 @@ if __name__ == "__main__":
             targets = targets.to(device)
 
             preds = model(frames)
+            pred_temp = preds[:, :, 0:1, :, :]
             target_temp = targets[:, :, 0:1, :, :]
-            loss = MSE(preds, target_temp)
+            loss = MSE(pred_temp, target_temp)
 
             loss.backward()
             optimizer.step()
@@ -159,9 +160,10 @@ if __name__ == "__main__":
                 targets = targets.to(device)
 
                 preds = model(frames)
+                pred_temp = preds[:, :, 0:1, :, :]
                 target_temp = targets[:, :, 0:1, :, :]
-                mse = MSE(preds, target_temp)
-                mae = MAE(preds, target_temp)
+                mse = MSE(pred_temp, target_temp)
+                mae = MAE(pred_temp, target_temp)
 
                 total_mse += mse.item()
                 total_mae += mae.item()
@@ -198,9 +200,10 @@ if __name__ == "__main__":
             targets = targets.to(device)
 
             preds = model(frames)
+            pred_temp = preds[:, :, 0:1, :, :]
             target_temp = targets[:, :, 0:1, :, :]
-            mse = MSE(preds, target_temp)
-            mae = MAE(preds, target_temp)
+            mse = MSE(pred_temp, target_temp)
+            mae = MAE(pred_temp, target_temp)
 
             total_mse += mse.item()
             total_mae += mae.item()

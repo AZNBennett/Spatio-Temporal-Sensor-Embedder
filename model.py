@@ -11,16 +11,16 @@ from transformers import GPT2Model
 # Embedder Shape [B, T, C, H, W] -> [B, T * D]
 ### [TODO]: use Conv3D as the embedder ###
 class Embedder(nn.Module):
-    def __init__(self, device='cuda'):
+    def __init__(self, C, device='cuda'):
         super().__init__()
         self.output_dim = 512
         self.conv = nn.Sequential(
-            nn.Conv3d(in_channels=3, out_channels=64, kernel_size=3, padding=1),
+            nn.Conv3d(in_channels=C, out_channels=64, kernel_size=3, padding=1),
             nn.ReLU(),
             nn.Conv3d(64, self.output_dim, kernel_size=3, padding=1),
             nn.ReLU()
-        ) # in_channels is hardcoded
-        self.pool = nn.AdaptiveAvgPool3d((None, 1, 1))
+        )
+        self.pool = nn.AdaptiveAvgPool3d((None, 1, 1)) # explain pool usage
 
     def forward(self, x):  # x: (B, T, C, H, W)
         B, T, C, H, W = x.size()
@@ -95,7 +95,7 @@ class Model(nn.Module):
         self.C = C
         self.T = T
 
-        self.embed = Embedder(device=device)
+        self.embed = Embedder(C=self.C, device=device)
         self.D = self.embed.output_dim
 
         self.llm = FoundationModel(input_dim=self.T*self.D, T=self.T)

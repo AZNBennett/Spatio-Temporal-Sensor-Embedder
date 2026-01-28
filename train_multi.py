@@ -133,7 +133,9 @@ if __name__ == "__main__":
             targets = targets.to(device)
 
             preds = model(frames)
-            loss = MSE(preds, targets)
+            pred_temp = preds[:, :, 0:1, :, :]
+            target_temp = targets[:, :, 0:1, :, :]
+            loss = MSE(pred_temp, target_temp)
             loss.backward()
             optimizer.step()
 
@@ -158,8 +160,10 @@ if __name__ == "__main__":
                 targets = targets.to(device)
 
                 preds = model(frames)
-                mse = MSE(preds, targets) # Multimodal Change
-                mae = MAE(preds, targets) # Multimodal Change
+                pred_temp = preds[:, :, 0:1, :, :]
+                target_temp = targets[:, :, 0:1, :, :]
+                mse = MSE(pred_temp, target_temp) # Multimodal Change
+                mae = MAE(pred_temp, target_temp) # Multimodal Change
 
                 total_mse += mse.item()
                 total_mae += mae.item()
@@ -196,8 +200,10 @@ if __name__ == "__main__":
             targets = targets.to(device)
 
             preds = model(frames)
-            mse = MSE(preds, targets) # Multimodal Change
-            mae = MAE(preds, targets) # Multimodal Change
+            pred_temp = preds[:, :, 0:1, :, :]
+            target_temp = targets[:, :, 0:1, :, :]
+            mse = MSE(pred_temp, target_temp) # Multimodal Change
+            mae = MAE(pred_temp, target_temp) # Multimodal Change
 
             total_mse += mse.item()
             total_mae += mae.item()

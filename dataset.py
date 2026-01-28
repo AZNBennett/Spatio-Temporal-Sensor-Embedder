@@ -3,15 +3,20 @@ import torch
 from torch.utils.data import Dataset
     
 class MultimodalDataset(Dataset):
-    def __init__(self, t_path, h_path, p_path, input_len=4, pred_len=4, start_idx=0, end_idx=None):
+    def __init__(self, t_path, h_path=None, p_path=None, input_len=4, pred_len=4, start_idx=0, end_idx=None):
         super().__init__()
 
         temp = np.load(t_path)
-        humid = np.load(h_path)
-        pressure = np.load(p_path)
 
-        multi = np.concatenate([temp, humid, pressure], axis=-1)
-        data = torch.tensor(multi, dtype=torch.float32)
+        if h_path is None and p_path is None:
+            data = temp
+        else:
+            humid = np.load(h_path)
+            pressure = np.load(p_path)
+            assert temp.shape == humid.shape == pressure.shape, "All channels must have the same shape"
+            data = np.concatenate([temp, humid, pressure], axis=-1)
+
+        data = torch.tensor(data, dtype=torch.float32)
 
         if end_idx is None:
             end_idx = data.shape[0]

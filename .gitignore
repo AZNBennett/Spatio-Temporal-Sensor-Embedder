@@ -13,3 +13,4 @@ Weatherdataset/
 __pycache__/
 *.npy
 *.csv
+*.nc
